@@ -768,15 +768,23 @@ export function getMacroproyectoForRap(rapId) {
   }) || null;
 }
 
-export function getActividadesProyectoForRap(rapId) {
+export function getPlaneacionItemForRap(rapId) {
   const pf = getProyectoFormativo();
-  if (!pf || !pf.planeacion_proyecto) return [];
+  if (!pf || !pf.planeacion_proyecto) return null;
   const cleanId = String(rapId).toUpperCase();
-  const item = pf.planeacion_proyecto.find(p => {
+  return pf.planeacion_proyecto.find(p => {
     const pRap = (p.rap_tecnico_id || '').toUpperCase();
     return pRap === cleanId || pRap === cleanId.replace('-', ' ') || pRap === cleanId.replace(' ', '-');
-  });
-  return item ? (item.actividades || [item.actividad_proyecto]) : [];
+  }) || null;
+}
+
+export function getActividadesProyectoForRap(rapId) {
+  const item = getPlaneacionItemForRap(rapId);
+  if (!item) return [];
+  if (Array.isArray(item.actividades) && item.actividades.length > 0) {
+    return item.actividades;
+  }
+  return item.actividad_proyecto ? [item.actividad_proyecto] : [];
 }
 
 export function getPlaneacionProyecto() {

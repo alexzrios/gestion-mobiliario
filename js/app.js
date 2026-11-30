@@ -673,7 +673,7 @@ class App {
       <!-- Fila 8: Herramientas Recomendadas -->
       <div class="form-group">
         <label class="form-label">Herramientas Recomendadas <span style="font-size: 0.72rem; color: var(--text-dim); font-weight: normal;">— Separadas por comas</span>:</label>
-        <input type="text" id="newRapHerramientas" class="form-input" value="${initHerramientas}" placeholder="Ej: Blender, ZBrush, Houdini, Unreal Engine, IA Generativa">
+        <input type="text" id="newRapHerramientas" class="form-input" value="${initHerramientas}" placeholder="Ej: AutoCAD, SolidWorks, SketchUp Pro, Aspire CAM, Enrutador CNC, Herramientas de corte, Pistola HVLP">
       </div>
 
       <!-- Botones de Acción -->

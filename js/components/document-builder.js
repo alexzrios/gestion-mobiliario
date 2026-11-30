@@ -3,7 +3,7 @@ import { RAPS_TECNICOS, RAPS_TRANSVERSALES } from '../data/normas-raps.js';
 import { CURRICULO_MOBILIARIO } from '../data/curriculo-mobiliario.js';
 import { getInstrumentoForRap, INSTRUMENTOS_EVALUACION } from '../data/instrumentos-evaluacion.js';
 import { getAprendices, getEvaluacion, saveEvaluacion } from '../data/aprendices-db.js';
-import { getProyectoFormativo, getMacroproyectoForRap, getActividadesProyectoForRap, getPlaneacionProyecto } from '../data/proyecto-formativo-db.js';
+import { getProyectoFormativo, getMacroproyectoForRap, getActividadesProyectoForRap, getPlaneacionItemForRap, getPlaneacionProyecto } from '../data/proyecto-formativo-db.js';
 
 export class DocumentBuilder {
   constructor(containerId) {
@@ -49,7 +49,7 @@ export class DocumentBuilder {
 
   saveInstructor(val) {
     const clean = val !== undefined && val !== null ? String(val).trim() : '';
-    this.instructor = clean || 'Equipo de Desarrollo Curricular 3D & Nuevas Tecnologías';
+    this.instructor = clean || 'Equipo de Desarrollo Curricular de Mobiliario y Maderas';
     localStorage.setItem('sena_mobiliario_instructor', this.instructor);
   }
 
@@ -124,7 +124,7 @@ export class DocumentBuilder {
             </label>
             <input type="text" class="form-input" id="instructorInput" 
               value="${this.escapeHtml(savedInstructor)}" 
-              placeholder="Equipo de Desarrollo Curricular 3D & Nuevas Tecnologías" 
+              placeholder="Equipo de Desarrollo Curricular de Mobiliario y Maderas" 
               oninput="window.app.onInstructorChange(this.value)">
           </div>
 
@@ -443,22 +443,38 @@ export class DocumentBuilder {
     const pf = getProyectoFormativo();
     const nombreProyectoRaw = (pf && pf.info_basica && pf.info_basica.nombre_proyecto) 
       ? pf.info_basica.nombre_proyecto 
-      : 'Desarrollo de contenidos digitales 3D interactivos, cinemáticos y prototipos de manufactura bajo flujos híbridos asistidos por IA';
+      : 'DESARROLLO Y FABRICACIÓN DE SOLUCIONES DE MOBILIARIO FUNCIONAL, ERGONÓMICO Y SOSTENIBLE MEDIANTE PROCESOS DIGITALES CAD/CAM/CNC, SISTEMAS DE PRODUCCIÓN INDUSTRIAL Y MEJORA CONTINUA';
     const nombreProyecto = String(nombreProyectoRaw).replace(/\.+$/, '').trim();
     const macroproyecto = getMacroproyectoForRap(rapKey);
 
-    // RAPs transversales vinculados
+    // RAPs transversales vinculados y actividad de proyecto
     const activeTransversales = this.getActiveTransversales(rapKey);
+    const planItem = getPlaneacionItemForRap(rapKey);
     const actsProyecto = getActividadesProyectoForRap(rapKey);
     let actividadProyectoTxt = '';
-    if (actsProyecto.length === 1) {
-      actividadProyectoTxt = this.escapeHtml(actsProyecto[0].actividad_proyecto);
-    } else if (actsProyecto.length > 1) {
-      actividadProyectoTxt = '<ul style="margin: 0.3rem 0 0 0; padding-left: 1.25rem; font-size: 11pt; line-height: 1.45;">' +
-        actsProyecto.map(a => '<li>' + this.escapeHtml(a.actividad_proyecto) + '</li>').join('') +
-        '</ul>';
-    } else {
-      actividadProyectoTxt = 'Desarrollar y optimizar los activos 3D, cinemáticos o interactivos según especificaciones de producción y estándares técnicos.';
+
+    if (actsProyecto && actsProyecto.length > 0) {
+      const cleanActs = actsProyecto.map(a => {
+        if (!a) return '';
+        if (typeof a === 'string') return a.trim();
+        return (a.actividad_proyecto || a.actividad || a.nombre || '').trim();
+      }).filter(Boolean);
+
+      if (cleanActs.length === 1) {
+        actividadProyectoTxt = this.escapeHtml(cleanActs[0]);
+      } else if (cleanActs.length > 1) {
+        actividadProyectoTxt = '<ul style="margin: 0.35rem 0 0 0; padding-left: 1.25rem; font-size: 11pt; line-height: 1.45;">' +
+          cleanActs.map(a => '<li>' + this.escapeHtml(a) + '</li>').join('') +
+          '</ul>';
+      }
+    }
+
+    if (!actividadProyectoTxt) {
+      if (planItem && planItem.actividad_proyecto) {
+        actividadProyectoTxt = this.escapeHtml(planItem.actividad_proyecto);
+      } else {
+        actividadProyectoTxt = 'Desarrollar y fabricar soluciones de mobiliario funcional, ergonómico y sostenible según especificaciones técnicas y requerimientos de producción.';
+      }
     }
     const horasTecnicas = rap.horas || 144;
     const horasTransversales = activeTransversales.reduce((acc, t) => acc + (t.horas || 48), 0);
@@ -516,7 +532,7 @@ export class DocumentBuilder {
           <li><strong>Nombre del proyecto:</strong> ${nombreProyecto}.</li>
           ${macroproyecto ? `<li><strong>Macroproyecto formativo:</strong> ${macroproyecto.nombre} — ${macroproyecto.subtitulo}.</li>` : ''}
           <li><strong>Fase del proyecto:</strong> ${faseProyectoTag}: ${trimInfo.fase}.</li>
-          <li><strong>Actividad de proyecto:</strong> ${actividadProyectoTxt}.</li>
+          <li><strong>Actividad de proyecto:</strong> ${actividadProyectoTxt}${actividadProyectoTxt.endsWith('</ul>') ? '' : '.'}</li>
           <li><strong>Centro de formación / Regional:</strong> ${centro}.</li>
           <li><strong>Instructor / Diseñador:</strong> ${instructor}.</li>
           <li>
@@ -542,13 +558,13 @@ export class DocumentBuilder {
         </div>
 
         <p class="sena-body-text">
-          Apreciado aprendiz: la industria de contenidos digitales, videojuegos, arquitectura y efectos visuales demanda profesionales integrales capaces de dominar flujos de trabajo contemporáneos de alta eficiencia y rigor técnico. En esta guía de aprendizaje correspondiente a la actividad clave <strong>"${rap.actividad_clave}"</strong>, usted abordará los fundamentos de la técnica 3D y su aceleración asistida por Inteligencia Artificial${activeTransversales.length > 0 ? `, articulados armónicamente con las competencias transversales: ${activeTransversales.map(t => `<strong>"${t.competencia}"</strong>`).join(', ')}` : ''}.
+          Apreciado aprendiz: la industria de manufactura de mobiliario, transformación de madera maciza, tableros melamínicos y desarrollo de soluciones integrales de interiorismo demanda profesionales competentes capaces de planificar operaciones, modelar soluciones en software CAD 3D, programar maquinaria de control numérico CNC, ejecutar procesos de armado, tapicería, acabados superficiales y liderar sistemas de aseguramiento de calidad bajo metodologías Lean Manufacturing. En esta guía de aprendizaje correspondiente a la actividad clave <strong>"${rap.actividad_clave}"</strong>, usted abordará los conocimientos técnicos y operativos de la competencia${activeTransversales.length > 0 ? `, articulados armónicamente con las competencias transversales: ${activeTransversales.map(t => `<strong>"${t.competencia}"</strong>`).join(', ')}` : ''}.
         </p>
         <p class="sena-body-text">
-          A lo largo de este itinerario formativo, aprenderá a sintetizar conceptos, optimizar flujos de producción y generar como producto principal: <em>"${rap.producto_egresado || rap.evidencia}"</em>${macroproyecto ? `, articulado como entrega técnica al macroproyecto formativo <strong>"${macroproyecto.nombre}"</strong>` : ''}, asegurando que su entrega cumpla con los estándares internacionales de la industria moderna y los requerimientos del sector productivo.
+          A lo largo de este itinerario formativo, aprenderá a estandarizar procesos, optimizar el rendimiento de materias primas y generar como producto principal: <em>"${rap.producto_egresado || rap.evidencia}"</em>${macroproyecto ? `, articulado como entrega técnica al macroproyecto formativo <strong>"${macroproyecto.nombre}"</strong>` : ''}, garantizando que su entrega cumpla con las tolerancias métricas, estándares de seguridad industrial y requerimientos de calidad del sector productivo.
         </p>
         <p class="sena-body-text">
-          Se le invita a participar de manera individual y colaborativa en cada momento formativo propuesto en las distintas evidencias, desarrollando sus capacidades, habilidades y talentos que lo harán una mejor persona, ciudadano y profesional idóneo para el sector productivo.
+          Se le invita a participar de manera individual y colaborativa en cada momento formativo propuesto en las distintas evidencias, desarrollando sus capacidades, habilidades y talentos que lo harán una mejor persona, ciudadano y profesional idóneo para el sector de la madera y el mueble.
         </p>
 
         <!-- 3. FORMULACIÓN DE LAS ACTIVIDADES DE APRENDIZAJE -->
@@ -571,7 +587,7 @@ export class DocumentBuilder {
           <thead>
             <tr>
               <th style="${thStyle} width: 25%;">Competencia</th>
-              <th style="${thStyle} width: 25%;">Evidencia 1 (Técnica 3D)</th>
+              <th style="${thStyle} width: 25%;">Evidencia 1 (Técnica Mobiliario)</th>
               ${activeTransversales.map((t, idx) => `<th style="${thStyle} width: 25%;">Evidencia ${2 + idx} (${t.rap_id.replace('-', ' ')})</th>`).join('')}
             </tr>
           </thead>
@@ -597,10 +613,10 @@ export class DocumentBuilder {
           •&nbsp;&nbsp;Actividad de reflexión inicial
         </div>
         <p class="sena-body-text">
-          En este primer momento se le invita a participar en una actividad que le permitirá familiarizarse con los retos de la producción 3D moderna e identificar el impacto de las nuevas tecnologías en el entorno laboral.
+          En este primer momento se le invita a participar en una actividad que le permitirá reflexionar sobre los desafíos contemporáneos de la manufactura industrial del mueble, la automatización CAD/CAM/CNC, el uso racional y sostenible de los recursos maderables y el impacto de la estandarización técnica en el entorno laboral.
         </p>
-        <p class="sena-body-text" style="font-style: italic; background: #f8fafc; border-left: 3px solid #000000; padding: 10px 14px; margin: 0.75rem 0;">
-          <strong>Pregunta orientadora:</strong> ¿De qué manera la articulación entre el rigor técnico del modelado 3D y las competencias formativas transversales garantiza productos digitales de mayor calidad, competitividad y valor ético en el mercado contemporáneo? Comparta su postura en la sesión formativa y foro técnico.
+        <p class="sena-body-text" style="font-style: italic; background: #f8fafc; border-left: 3px solid #00324D; padding: 10px 14px; margin: 0.75rem 0;">
+          <strong>Pregunta orientadora:</strong> ¿De qué manera la articulación entre el rigor técnico en la planeación y manufactura de mobiliario y las competencias formativas transversales garantiza productos competitivos, ergonómicos, seguros y de alto valor comercial en la industria contemporánea? Comparta su postura en la sesión formativa y foro técnico.
         </p>
 
         <!-- Actividad de contextualización -->
@@ -608,27 +624,30 @@ export class DocumentBuilder {
           •&nbsp;&nbsp;Actividad de contextualización e identificación de conocimientos necesarios para el aprendizaje
         </div>
         <p class="sena-body-text">
-          Revise los referentes visuales, hojas de modelo y especificaciones técnicas de la industria. Identifique los requerimientos de entrega:
+          Revise los referentes técnicos, fichas de diseño, planos de fabricación y normas del sector mobiliario. Identifique los requerimientos de entrega:
         </p>
         <ul class="sena-list" style="list-style-type: disc;">
-          <li>Presupuesto poligonal, topología y estándares de deformación según el motor o medio de destino.</li>
-          <li>Articulación con las normas comunicativas, de bioseguridad y bilingüismo requeridas.</li>
-          <li>Herramientas recomendadas: <strong>${rap.herramientas_recomendadas.join(', ')}</strong>.</li>
+          <li>Parámetros técnicos, tolerancias métricas dimensionales (±0.5 mm), propiedades mecánicas de maderas y tableros.</li>
+          <li>Procedimientos de seguridad industrial y salud en el trabajo (SST), uso de EPP y normativa ambiental en taller.</li>
+          <li>Herramientas, maquinaria y software recomendados: <strong>${(rap.herramientas_recomendadas || ['CAD/CAM', 'Herramientas de banco', 'Instrumentos de medición']).join(', ')}</strong>.</li>
         </ul>
 
         <!-- 3.1 Actividad de aprendizaje 1 -->
         <div class="sena-subtitle" style="margin-top: 1.75rem;">
           3.1.&nbsp;&nbsp;Actividad de aprendizaje 1. ${rap.actividad_clave}
         </div>
-        ${actsProyecto.length > 0 ? `
+        ${actsProyecto && actsProyecto.length > 0 ? `
         <div style="background: #f1f5f9; border-left: 3px solid #00324D; padding: 6px 12px; margin: 0.5rem 0 0.85rem 0; font-size: 8.5pt;">
           <strong style="color: #00324D;">Actividad de proyecto vinculada:</strong>
           <div style="margin-top: 3px;">
-            ${actsProyecto.map(a => `<div style="margin-top: 2px;">• <strong>${a.guia_id} (${a.fase}):</strong> ${this.escapeHtml(a.actividad_proyecto)}</div>`).join('')}
+            ${actsProyecto.map(a => {
+              const txt = typeof a === 'string' ? a : (a.actividad_proyecto || a.actividad || '');
+              return `<div style="margin-top: 2px;">• <strong>${planItem ? planItem.guia_id : 'GA'} (${planItem ? planItem.fase : 'Fase'}):</strong> ${this.escapeHtml(txt)}</div>`;
+            }).join('')}
           </div>
         </div>` : ''}
         <p class="sena-body-text">
-          ${rap.resultado_aprendizaje}. Mediante laboratorios prácticos en software 3D especializado, el aprendiz aplicará las técnicas fundamentales de construcción digital, optimización volumétrica y estándares profesionales de producción.
+          ${rap.resultado_aprendizaje}. Mediante talleres prácticos y desarrollo en planta de producción / laboratorio especializado, el aprendiz aplicará las técnicas operativas, metodologías de trabajo y estándares profesionales requeridos para la fabricación de mobiliario de alta calidad.
         </p>
 
         <p class="sena-body-text">
@@ -636,7 +655,7 @@ export class DocumentBuilder {
         </p>
 
         <p class="sena-body-text">
-          <strong>Materiales de formación:</strong> estaciones de trabajo con software 3D (Blender / ZBrush / Substance / PureRef), guías de modelado, hojas de referencia ortográfica y componentes de asistencia digital.
+          <strong>Materiales de formación:</strong> Taller de carpintería y mecanizado, herramientas de banco y corte, madera maciza, tableros melamínicos MDP/MDF, herrajes técnicos de unión, insumos de tapicería, cabina de recubrimientos o estaciones informáticas de diseño paramétrico CAD/CAM según aplique a la competencia.
         </p>
 
         <p class="sena-body-text">
@@ -644,10 +663,10 @@ export class DocumentBuilder {
         </p>
 
         <div class="sena-subtitle" style="margin-top: 1rem;">
-          •&nbsp;&nbsp;Evidencia ${rap.evidencia}.
+          •&nbsp;&nbsp;Evidencia: ${rap.evidencia}.
         </div>
         <p class="sena-body-text">
-          En esta actividad se propone que desarrolle y valide el producto digital tridimensional cumpliendo a cabalidad con los criterios anatómicos, topológicos y métricos fijados en el proyecto.
+          En esta actividad se propone que desarrolle y valide la evidencia técnica cumpliendo a cabalidad con los criterios funcionales, métricos, de ensamblabilidad y normativos fijados en el proyecto formativo.
         </p>
 
         <p class="sena-body-text" style="margin-bottom: 0.25rem;">
@@ -655,9 +674,9 @@ export class DocumentBuilder {
         </p>
         <ul class="sena-list" style="list-style-type: circle;">
           <li><strong>Producto a entregar:</strong> ${rap.evidencia}.</li>
-          <li><strong>Formato:</strong> Archivo digital nativo (.blend, .ztl, .fbx, .obj) junto con capturas ortográficas (PDF/Imágenes).</li>
+          <li><strong>Formato:</strong> Documento técnico / planos de fabricación en PDF, archivos digitales nativos de software (.skp, .dwg, .step, .nc) o prototipo físico terminado según especificaciones de la guía.</li>
           <li><strong>Extensión:</strong> Completa según especificaciones del proyecto formativo.</li>
-          <li><strong>Espacio de envío:</strong> LMS Institucional SENA (Zajuna) en el espacio asignado por el instructor.</li>
+          <li><strong>Espacio de envío:</strong> LMS Institucional SENA (Zajuna) o entrega física en taller según indicación del instructor.</li>
         </ul>
 
         <!-- Actividades transversales articuladas (3.2, 3.3, etc.) -->
@@ -722,7 +741,7 @@ export class DocumentBuilder {
                 </ul>
               </td>
               <td style="border: 1px solid #000000; padding: 8px 10px;">
-                <strong>Técnica:</strong> Valoración de producto digital.<br><br>
+                <strong>Técnica:</strong> Valoración de producto / Observación directa de desempeño.<br><br>
                 <strong>Instrumento:</strong> Lista de verificación / Lista de chequeo (GFPI-F-023).
               </td>
             </tr>
@@ -735,7 +754,7 @@ export class DocumentBuilder {
                 <td style="border: 1px solid #000000; padding: 8px 10px;">
                   <ul style="margin: 0; padding-left: 1.25rem; line-height: 1.45;">
                     ${(t.criterios && t.criterios.length > 0) ? t.criterios.map(c => `<li style="margin-bottom: 0.35rem;">${c}</li>`).join('') : `
-                      <li style="margin-bottom: 0.35rem;">Aplica los conocimientos y terminología del componente transversal articulados directamente al proyecto 3D.</li>
+                      <li style="margin-bottom: 0.35rem;">Aplica los conocimientos y terminología del componente transversal articulados directamente al proyecto formativo de mobiliario.</li>
                       <li style="margin-bottom: 0.35rem;">Estructura las evidencias de acuerdo con las normas técnicas y comunicativas institucionales.</li>
                     `}
                   </ul>
@@ -755,19 +774,22 @@ export class DocumentBuilder {
         </div>
 
         <p class="sena-body-text">
-          <strong>Blocking:</strong> etapa inicial de modelado o animación donde se definen las proporciones globales, siluetas y masas principales sin entrar en microdetalle.
+          <strong>CAD/CAM (Computer-Aided Design / Manufacturing):</strong> integración de software de diseño digital paramétrico 3D y manufactura computarizada para la generación de geometrías y código numérico (G-Code) de maquinado.
         </p>
         <p class="sena-body-text">
-          <strong>ControlNet:</strong> arquitectura de red neuronal que permite añadir controles estructurales y espaciales rígidos a modelos generativos de difusión en flujos de producción gráfica.
+          <strong>Enrutador CNC:</strong> máquina herramienta de control numérico computarizado que ejecuta operaciones de corte, ranurado, vaciado y perforación en tableros y maderas con alta precisión y repetibilidad.
         </p>
         <p class="sena-body-text">
-          <strong>PBR (Physically Based Rendering):</strong> modelo de sombreado que simula el comportamiento físico real de la luz al interactuar con las superficies y materiales.
+          <strong>Ensambles RTA (Ready-To-Assemble):</strong> sistema de diseño constructivo modular desarmable que utiliza herrajes mecánicos (minifix, pernos, tarugos, excéntricas) permitiendo el transporte en plano y armado en destino.
         </p>
         <p class="sena-body-text">
-          <strong>Pipeline:</strong> flujo secuencial estructurado de procesos técnicos y artísticos empleados para transformar una idea en un producto digital final.
+          <strong>Nesting:</strong> proceso algorítmico de anidamiento computarizado de piezas sobre láminas o tableros para optimizar el aprovechamiento de material maderable y reducir el porcentaje de retal.
         </p>
         <p class="sena-body-text">
-          <strong>Retopología:</strong> proceso de reconstrucción de la geometría de una malla 3D de alta densidad para obtener una estructura poligonal limpia, optimizada y basada en cuadriláteros lista para animación o tiempo real.
+          <strong>OEE (Overall Equipment Effectiveness):</strong> métrica industrial de Lean Manufacturing que cuantifica la eficiencia productiva evaluando disponibilidad, rendimiento operativo y porcentaje de piezas conformes.
+        </p>
+        <p class="sena-body-text">
+          <strong>Recubrimiento Poliuretano (PU):</strong> sistema industrial bicomponente de acabado superficial de alta resistencia química, mecánica y estética aplicado en cabinas presurizadas sobre madera o tableros.
         </p>
 
         <!-- 6. REFERENTES BIBLIOGRÁFICOS -->
@@ -776,13 +798,16 @@ export class DocumentBuilder {
         </div>
 
         <p class="sena-body-text">
-          Pinto, S., A. R., Cortés, P., O. y Alfaro, C., C. (2017). <em>Hacia la transformación de la práctica docente: modelo espiral de competencias TIC TAC TEP</em>. Pixel-Bit Revista de Medios y Educación, (51), pp. 37-51.
+          Groover, M. P. (2018). <em>Fundamentos de manufactura moderna: Materiales, procesos y sistemas</em>. McGraw-Hill Interamericana.
         </p>
         <p class="sena-body-text">
-          SENA. (2020). <em>Guía de Orientaciones para la Formación en Ambientes Virtuales de Aprendizaje V4</em>. Equipo de Acompañamiento a la Formación Virtual. Servicio Nacional de Aprendizaje.
+          ICONTEC. (2020). <em>Normas Técnicas Colombianas para Mobiliario y Maderas (NTC 4734, NTC 5038, NTC 1440)</em>. Instituto Colombiano de Normas Técnicas y Certificación.
         </p>
         <p class="sena-body-text">
-          SENA. (2024). <em>Diseño Curricular del Programa Tecnólogo en Producción de Contenidos 3D</em>. Dirección de Formación Profesional Integral. Centro Tecnológico del Mobiliario.
+          Ministerio de Agricultura y Desarrollo Rural. (2025). <em>Boletín Estadístico Forestal y Cadena Productiva de la Madera y el Mueble</em>. República de Colombia.
+        </p>
+        <p class="sena-body-text">
+          SENA. (2026). <em>Diseño Curricular del Programa Tecnólogo en Gestión de Procesos y Producción de Mobiliario (Código 922403 Versión 2)</em>. Dirección de Formación Profesional Integral. Centro Tecnológico del Mobiliario, Regional Antioquia.
         </p>
 
         <!-- 7. CONTROL DEL DOCUMENTO -->
@@ -804,7 +829,7 @@ export class DocumentBuilder {
             <tr>
               <td style="font-weight: bold; border: 1px solid #000000; padding: 8px 10px;">Autor (es)</td>
               <td style="border: 1px solid #000000; padding: 8px 10px;">${instructor}</td>
-              <td style="border: 1px solid #000000; padding: 8px 10px;">Instructor Experto Técnico 3D / Diseñador Curricular</td>
+              <td style="border: 1px solid #000000; padding: 8px 10px;">Instructor Experto Técnico / Equipo de Desarrollo Curricular de Mobiliario</td>
               <td style="border: 1px solid #000000; padding: 8px 10px;">${centro}</td>
               <td style="border: 1px solid #000000; padding: 8px 10px;">Noviembre de 2026</td>
             </tr>
@@ -822,7 +847,7 @@ export class DocumentBuilder {
 
   // ====================================================================
   // 1B. GENERADOR DE INSTRUMENTO DE EVALUACIÓN — LISTA DE CHEQUEO (GFPI-F-023)
-  // Formato Oficial SENA — Red de Artes Gráficas / Tecnologías Digitales
+  // Formato Oficial SENA — Red de Conocimiento en Materiales para la Industria (Madera y Muebles)
   // ====================================================================
   generateInstrumentoHTML(rapKey, centro, instructor) {
     const rap = RAPS_TECNICOS[rapKey] || RAPS_TECNICOS['RAP-07'] || RAPS_TECNICOS['RAP-01'];
@@ -1868,7 +1893,7 @@ export class DocumentBuilder {
           <thead>
             <tr style="background: #e2e8f0; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
               <th style="width: 14%; border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: bold; color: #00324D;">Fase del Proyecto</th>
-              <th style="width: 38%; border: 1px solid #cbd5e1; padding: 6px; text-align: left; font-weight: bold; color: #00324D;">3.3 Competencias Componente Específico (Técnicas 3D)</th>
+              <th style="width: 38%; border: 1px solid #cbd5e1; padding: 6px; text-align: left; font-weight: bold; color: #00324D;">3.3 Competencias Componente Específico (Técnicas Mobiliario)</th>
               <th style="width: 38%; border: 1px solid #cbd5e1; padding: 6px; text-align: left; font-weight: bold; color: #00324D;">3.4 Competencias Componente Básico (Transversales y Claves)</th>
               <th style="width: 10%; border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: bold; color: #00324D;">Horas Fase</th>
             </tr>
@@ -1876,57 +1901,58 @@ export class DocumentBuilder {
           <tbody>
             <tr>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: top; font-weight: bold; background: #f8fafc; color: #00324D;">
-                FASE 1 (PLANEAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestre I</span>
+                FASE 1 (PLANEAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestres I y II</span>
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>250201022:</strong> Desarrollar storyboard de acuerdo con guion (192 h)<br>
-                <strong>220501083:</strong> Producir componentes de animación / Escultura (384 h)
+                <strong>220103081:</strong> Proyectar paquetes de producción de mobiliario (192 h: RAPs 01-04)<br>
+                <strong>220103056:</strong> Operar máquinas de carpintería - Alistamiento y corte (240 h: RAP 05)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
                 <strong>240201530:</strong> Inducción Institucional SENA (48 h)<br>
                 <strong>240201524:</strong> Procesos de comunicación eficaces (48 h)<br>
                 <strong>240201526:</strong> Proyecto de vida y ética profesional (48 h)<br>
-                <strong>240202501:</strong> Idioma Inglés - Nivel 1 (48 h)
+                <strong>240202501:</strong> Idioma Inglés - Nivel 1 (48 h)<br>
+                <strong>240201528:</strong> Razonamiento cuantitativo y optimización (48 h)<br>
+                <strong>220601501:</strong> Protección ambiental y SST (48 h)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; font-weight: bold;">
-                528 h
+                720 h
               </td>
             </tr>
             <tr style="background: #fafafa;">
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: top; font-weight: bold; background: #f8fafc; color: #00324D;">
-                FASE 2 (HACER)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestres II, III, IV</span>
+                FASE 2 (HACER)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestres III, IV y V</span>
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>220501083:</strong> Modelado 3D, UVs y texturizado PBR<br>
-                <strong>220101016:</strong> CAD paramétrico, Manufactura aditiva 3D y BIM (288 h)<br>
-                <strong>250201026:</strong> Animar elementos, Rigging y MoCap (192 h)<br>
-                <strong>250201039:</strong> VFX Asistido por IA y difusión generativa (336 h)
+                <strong>220103056:</strong> Transformación mecánica y maquinado en enrutador CNC (480 h: RAPs 06-07)<br>
+                <strong>220103057:</strong> Armar estructuras de carpintería y madera maciza (240 h: RAPs 08-09)<br>
+                <strong>220103069:</strong> Preensamble y armado de muebles modulares RTA (240 h: RAPs 10-11)<br>
+                <strong>220103053:</strong> Tapizar muebles con sustentación y confort (192 h: RAPs 12-14)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>240201527:</strong> Hábitos saludables y cultura física (48 h)<br>
+                <strong>230101507:</strong> Hábitos saludables y cultura física (48 h)<br>
                 <strong>210201501:</strong> Derechos fundamentales del trabajo (48 h)<br>
-                <strong>240201529:</strong> Emprendimiento y modelo de negocio (48 h)<br>
-                <strong>220601501:</strong> Protección ambiental y SST (48 h)<br>
+                <strong>240201525:</strong> Emprendimiento y modelo de negocio (48 h)<br>
                 <strong>240202501:</strong> Idioma Inglés - Niveles 2, 3 y 4 (144 h)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; font-weight: bold;">
-                1.104 h
+                1.392 h
               </td>
             </tr>
             <tr>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: top; font-weight: bold; background: #f8fafc; color: #00324D;">
-                FASE 3 (VERIFICAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestres V, VI</span>
+                FASE 3 (VERIFICAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestre VI</span>
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>250201039:</strong> Composición nodal en ACES, Render y Audio Foley<br>
-                <strong>220501096:</strong> Optimización en tiempo real a 60 FPS y Scripting POO (384 h)
+                <strong>220103055:</strong> Acondicionamiento y recubrimientos poliuretano en cabina (192 h: RAPs 15-16)<br>
+                <strong>220601035:</strong> Control del proceso productivo y trazabilidad en planta (192 h: RAP 17)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>220501501:</strong> Tecnologías de la Información y Comunicación TIC (48 h)<br>
-                <strong>240202501:</strong> Idioma Inglés - Niveles 5 y 6 (96 h)
+                <strong>220501546:</strong> Tecnologías de la Información y Comunicación TIC (48 h)<br>
+                <strong>240202501:</strong> Idioma Inglés - Nivel 5 (48 h)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; font-weight: bold;">
-                768 h
+                480 h
               </td>
             </tr>
             <tr style="background: #fafafa;">
@@ -1934,22 +1960,24 @@ export class DocumentBuilder {
                 FASE 4 (ACTUAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestre VII</span>
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>220501096:</strong> Empaquetado final XR, Showreel comercial y despliegue multiplataforma
+                <strong>220601035:</strong> Validar conformidad del proceso productivo y tolerancias (192 h: RAP 18)<br>
+                <strong>220601093:</strong> Acciones correctivas 5W2H, Poka-Yoke y auditoría de calidad (288 h: RAPs 19-21)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>240201529:</strong> Pitch comercial, Sustentación y Validación ante panel de jurados (48 h)
+                <strong>240201064:</strong> Investigación formativa aplicada al prototipado de mobiliario (48 h)<br>
+                <strong>240202501:</strong> Idioma Inglés - Nivel 6 (48 h)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; font-weight: bold;">
-                384 h
+                576 h
               </td>
             </tr>
           </tbody>
         </table>
 
         <!-- 3. PLANEACIÓN DEL PROYECTO (TABLA OFICIAL SENA GFPI-F-016) -->
-        <div class="sena-section-title">3. PLANEACIÓN DEL PROYECTO (16 GUÍAS DE APRENDIZAJE — PIPELINE TECNOLÓGICO)</div>
+        <div class="sena-section-title">3. PLANEACIÓN DEL PROYECTO (21 GUÍAS DE APRENDIZAJE — PIPELINE INDUSTRIAL DEL MOBILIARIO)</div>
         <p style="font-size: 8.5pt; color: #475569; margin-bottom: 0.75rem;">
-          Secuencia cronológica del Tecnólogo (7 trimestres lectivos). Cada fila corresponde a <strong>1 Guía de Aprendizaje oficial (16 RAPs técnicos del programa)</strong> con sus actividades del proyecto articuladas.
+          Secuencia cronológica del Tecnólogo (7 trimestres lectivos). Cada fila corresponde a <strong>1 Guía de Aprendizaje oficial (21 RAPs técnicos del programa)</strong> con sus actividades del proyecto articuladas.
         </p>
         <table class="sena-table" style="font-size: 7.5pt; width: 100%; border-collapse: collapse; margin-bottom: 1.5rem;">
           <thead>

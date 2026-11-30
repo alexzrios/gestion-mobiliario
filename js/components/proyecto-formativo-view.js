@@ -808,28 +808,28 @@ export class ProyectoFormativoView {
           ${this.renderNavFooter(9, 'Valoración Productiva')}
         </div>
 
-        <!-- 10. PLANEACIÓN DEL PROYECTO (PANEL 10 - 16 GUÍAS OFICIALES) -->
+        <!-- 10. PLANEACIÓN DEL PROYECTO (PANEL 10 - 21 GUÍAS OFICIALES) -->
         <div class="editor-section-panel" id="editorSec_10" data-sec="10" style="${isPanelVisible(10)}; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <span class="badge amber">Sección 10 (3.0)</span>
-              <span style="font-size: 1.1rem; font-weight: 700; color: #fff;">🗓️ 3. Planeación del Proyecto (16 Guías de Aprendizaje Oficiales)</span>
+              <span style="font-size: 1.1rem; font-weight: 700; color: #fff;">🗓️ 3. Planeación del Proyecto (21 Guías de Aprendizaje Oficiales)</span>
             </div>
-            <span style="font-size: 0.78rem; color: #38bdf8; font-weight: 700;">16 Guías de Aprendizaje — 16 RAPs Técnicos</span>
+            <span style="font-size: 0.78rem; color: #38bdf8; font-weight: 700;">21 Guías de Aprendizaje — 21 RAPs Técnicos</span>
           </div>
 
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
-            Configure y personalice las <strong>16 Guías de Aprendizaje oficiales</strong> del programa. Cada guía agrupa sus competencias y sus <strong>actividades del proyecto técnico</strong>. Puede <strong>agregar, editar o eliminar actividades</strong> para cada guía según los procesos requeridos; los cambios alimentan automáticamente las Guías de Aprendizaje del Generador SENA.
+            Configure y personalice las <strong>21 Guías de Aprendizaje oficiales</strong> del programa. Cada guía agrupa sus competencias y sus <strong>actividades del proyecto técnico</strong>. Puede <strong>agregar, editar o eliminar actividades</strong> para cada guía según los procesos requeridos; los cambios alimentan automáticamente las Guías de Aprendizaje del Generador SENA.
           </p>
 
           <!-- Filtros de Fase -->
           <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center;">
             <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-right: 0.5rem;">Filtrar por Fase:</span>
             <button type="button" class="btn-action planeacion-filter-btn active" data-phase="ALL" onclick="window.app.proyectoView.filterPlaneacionPhase('ALL')" style="font-size: 0.78rem; padding: 0.35rem 0.85rem; border-radius: 6px; background: rgba(56, 189, 248, 0.25); border: 1px solid #38bdf8; color: #f8fafc; font-weight: 700;">
-              Todas (16)
+              Todas (21)
             </button>
             <button type="button" class="btn-action planeacion-filter-btn" data-phase="PLANEAR" onclick="window.app.proyectoView.filterPlaneacionPhase('PLANEAR')" style="font-size: 0.78rem; padding: 0.35rem 0.85rem; border-radius: 6px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); color: #34d399; font-weight: 700;">
-              🟢 PLANEAR (3)
+              🟢 PLANEAR (5)
             </button>
             <button type="button" class="btn-action planeacion-filter-btn" data-phase="HACER" onclick="window.app.proyectoView.filterPlaneacionPhase('HACER')" style="font-size: 0.78rem; padding: 0.35rem 0.85rem; border-radius: 6px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); color: #38bdf8; font-weight: 700;">
               🔵 HACER (9)
@@ -838,11 +838,11 @@ export class ProyectoFormativoView {
               🟡 VERIFICAR (3)
             </button>
             <button type="button" class="btn-action planeacion-filter-btn" data-phase="ACTUAR" onclick="window.app.proyectoView.filterPlaneacionPhase('ACTUAR')" style="font-size: 0.78rem; padding: 0.35rem 0.85rem; border-radius: 6px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); color: #c084fc; font-weight: 700;">
-              🟣 ACTUAR (1)
+              🟣 ACTUAR (4)
             </button>
           </div>
 
-          <!-- Listado de las 16 Guías de Aprendizaje -->
+          <!-- Listado de las 21 Guías de Aprendizaje -->
           <div id="planeacionCardsContainer" style="display: flex; flex-direction: column; gap: 1rem;">
             ${(pf.planeacion_proyecto || PROYECTO_FORMATIVO_DEFAULT.planeacion_proyecto).map((item, idx) => {
               const faseColors = {
@@ -1137,8 +1137,8 @@ export class ProyectoFormativoView {
       pf.valoracion_productiva.viabilidad_negocio.respuesta = elValVia.value;
     }
 
-    // 10. Planeación del Proyecto (16 Guías de Aprendizaje Oficiales)
-    if (!pf.planeacion_proyecto || pf.planeacion_proyecto.length !== 16) {
+    // 10. Planeación del Proyecto (21 Guías de Aprendizaje Oficiales)
+    if (!pf.planeacion_proyecto || pf.planeacion_proyecto.length !== 21) {
       pf.planeacion_proyecto = JSON.parse(JSON.stringify(PROYECTO_FORMATIVO_DEFAULT.planeacion_proyecto));
     }
     pf.planeacion_proyecto.forEach((p, idx) => {
@@ -1572,7 +1572,7 @@ export class ProyectoFormativoView {
           <thead>
             <tr style="background: #e2e8f0; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
               <th style="width: 14%; border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: bold; color: #00324D;">Fase del Proyecto</th>
-              <th style="width: 38%; border: 1px solid #cbd5e1; padding: 6px; text-align: left; font-weight: bold; color: #00324D;">3.3 Competencias Componente Específico (Técnicas 3D)</th>
+              <th style="width: 38%; border: 1px solid #cbd5e1; padding: 6px; text-align: left; font-weight: bold; color: #00324D;">3.3 Competencias Componente Específico (Técnicas Mobiliario)</th>
               <th style="width: 38%; border: 1px solid #cbd5e1; padding: 6px; text-align: left; font-weight: bold; color: #00324D;">3.4 Competencias Componente Básico (Transversales y Claves)</th>
               <th style="width: 10%; border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: bold; color: #00324D;">Horas Fase</th>
             </tr>
@@ -1580,57 +1580,58 @@ export class ProyectoFormativoView {
           <tbody>
             <tr>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: top; font-weight: bold; background: #f8fafc; color: #00324D;">
-                FASE 1 (PLANEAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestre I</span>
+                FASE 1 (PLANEAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestres I y II</span>
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>250201022:</strong> Desarrollar storyboard de acuerdo con guion (192 h)<br>
-                <strong>220501083:</strong> Producir componentes de animación / Escultura (384 h)
+                <strong>220103081:</strong> Proyectar paquetes de producción de mobiliario (192 h: RAPs 01-04)<br>
+                <strong>220103056:</strong> Operar máquinas de carpintería - Alistamiento y corte (240 h: RAP 05)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
                 <strong>240201530:</strong> Inducción Institucional SENA (48 h)<br>
                 <strong>240201524:</strong> Procesos de comunicación eficaces (48 h)<br>
                 <strong>240201526:</strong> Proyecto de vida y ética profesional (48 h)<br>
-                <strong>240202501:</strong> Idioma Inglés - Nivel 1 (48 h)
+                <strong>240202501:</strong> Idioma Inglés - Nivel 1 (48 h)<br>
+                <strong>240201528:</strong> Razonamiento cuantitativo y optimización (48 h)<br>
+                <strong>220601501:</strong> Protección ambiental y SST (48 h)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; font-weight: bold;">
-                528 h
+                720 h
               </td>
             </tr>
             <tr style="background: #fafafa;">
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: top; font-weight: bold; background: #f8fafc; color: #00324D;">
-                FASE 2 (HACER)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestres II, III, IV</span>
+                FASE 2 (HACER)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestres III, IV y V</span>
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>220501083:</strong> Modelado 3D, UVs y texturizado PBR<br>
-                <strong>220101016:</strong> CAD paramétrico, Manufactura aditiva 3D y BIM (288 h)<br>
-                <strong>250201026:</strong> Animar elementos, Rigging y MoCap (192 h)<br>
-                <strong>250201039:</strong> VFX Asistido por IA y difusión generativa (336 h)
+                <strong>220103056:</strong> Transformación mecánica y maquinado en enrutador CNC (480 h: RAPs 06-07)<br>
+                <strong>220103057:</strong> Armar estructuras de carpintería y madera maciza (240 h: RAPs 08-09)<br>
+                <strong>220103069:</strong> Preensamble y armado de muebles modulares RTA (240 h: RAPs 10-11)<br>
+                <strong>220103053:</strong> Tapizar muebles con sustentación y confort (192 h: RAPs 12-14)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>240201527:</strong> Hábitos saludables y cultura física (48 h)<br>
+                <strong>230101507:</strong> Hábitos saludables y cultura física (48 h)<br>
                 <strong>210201501:</strong> Derechos fundamentales del trabajo (48 h)<br>
-                <strong>240201529:</strong> Emprendimiento y modelo de negocio (48 h)<br>
-                <strong>220601501:</strong> Protección ambiental y SST (48 h)<br>
+                <strong>240201525:</strong> Emprendimiento y modelo de negocio (48 h)<br>
                 <strong>240202501:</strong> Idioma Inglés - Niveles 2, 3 y 4 (144 h)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; font-weight: bold;">
-                1.104 h
+                1.392 h
               </td>
             </tr>
             <tr>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: top; font-weight: bold; background: #f8fafc; color: #00324D;">
-                FASE 3 (VERIFICAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestres V, VI</span>
+                FASE 3 (VERIFICAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestre VI</span>
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>250201039:</strong> Composición nodal en ACES, Render y Audio Foley<br>
-                <strong>220501096:</strong> Optimización en tiempo real a 60 FPS y Scripting POO (384 h)
+                <strong>220103055:</strong> Acondicionamiento y recubrimientos poliuretano en cabina (192 h: RAPs 15-16)<br>
+                <strong>220601035:</strong> Control del proceso productivo y trazabilidad en planta (192 h: RAP 17)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>220501501:</strong> Tecnologías de la Información y Comunicación TIC (48 h)<br>
-                <strong>240202501:</strong> Idioma Inglés - Niveles 5 y 6 (96 h)
+                <strong>220501546:</strong> Tecnologías de la Información y Comunicación TIC (48 h)<br>
+                <strong>240202501:</strong> Idioma Inglés - Nivel 5 (48 h)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; font-weight: bold;">
-                768 h
+                480 h
               </td>
             </tr>
             <tr style="background: #fafafa;">
@@ -1638,13 +1639,15 @@ export class ProyectoFormativoView {
                 FASE 4 (ACTUAR)<br><span style="font-size: 7pt; font-weight: normal; color: #64748b;">Trimestre VII</span>
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>220501096:</strong> Compilar ejecutable multiplataforma, Gemelo Digital y validación final de portafolio
+                <strong>220601035:</strong> Validar conformidad del proceso productivo y tolerancias (192 h: RAP 18)<br>
+                <strong>220601093:</strong> Acciones correctivas 5W2H, Poka-Yoke y auditoría de calidad (288 h: RAPs 19-21)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; font-size: 7.5pt; line-height: 1.35;">
-                <strong>240201529:</strong> Pitch comercial y sustentación técnica del portafolio profesional ante comité evaluador
+                <strong>240201064:</strong> Investigación formativa aplicada al prototipado de mobiliario (48 h)<br>
+                <strong>240202501:</strong> Idioma Inglés - Nivel 6 (48 h)
               </td>
               <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; vertical-align: middle; font-weight: bold;">
-                384 h
+                576 h
               </td>
             </tr>
           </tbody>
@@ -1652,7 +1655,7 @@ export class ProyectoFormativoView {
 
         <!-- 3. PLANEACIÓN DEL PROYECTO (TABLA OFICIAL SENA GFPI-F-016) -->
         <div class="sena-sub-title" style="color: #0f172a; font-size: 10.5pt; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.4rem;">
-          3. PLANEACIÓN DEL PROYECTO (16 GUÍAS DE APRENDIZAJE — PIPELINE TECNOLÓGICO)
+          3. PLANEACIÓN DEL PROYECTO (21 GUÍAS DE APRENDIZAJE — PIPELINE INDUSTRIAL DEL MOBILIARIO)
         </div>
         <p style="text-align: justify; margin-bottom: 0.75rem; font-size: 8pt; color: #475569;">
           Secuencia cronológica de ejecución de la formación por fases y guías de aprendizaje consecutivas de 48 horas (1 crédito formativo cada una).
