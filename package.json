@@ -1,0 +1,24 @@
+{
+  "name": "sena-gestion-mobiliario-hub",
+  "version": "1.0.0",
+  "description": "Ecosistema Curricular SENA — Tecnología en Gestión de Procesos y Producción de Mobiliario (922403)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "sena",
+    "gestion-mobiliario",
+    "madera-muebles",
+    "curriculo-sena",
+    "guias-aprendizaje",
+    "centro-tecnologico-mobiliario"
+  ],
+  "author": "Centro Tecnológico del Mobiliario — SENA Regional Antioquia",
+  "license": "MIT"
+}
