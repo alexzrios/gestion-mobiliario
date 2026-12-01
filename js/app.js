@@ -2,7 +2,7 @@ import { RAPS_TECNICOS, RAPS_TRANSVERSALES, ORIGINAL_RAPS_TECNICOS, ORIGINAL_RAP
 import { CURRICULO_MOBILIARIO } from './data/curriculo-mobiliario.js?v=2.0';
 import { PipelineViewer } from './components/pipeline-viewer.js?v=2.0';
 import { CurriculumTable } from './components/curriculum-table.js?v=2.0';
-import { DocumentBuilder } from './components/document-builder.js?v=2.2';
+import { DocumentBuilder } from './components/document-builder.js?v=2.3';
 import { getAprendices, addAprendiz, deleteAprendiz, resetAprendices, importAprendicesFromText, getEvaluacion, saveEvaluacion } from './data/aprendices-db.js?v=2.0';
 import { ProyectoFormativoView } from './components/proyecto-formativo-view.js?v=2.2';
 
@@ -111,6 +111,10 @@ class App {
     if (wordBtn) {
       wordBtn.style.display = (newType === 'guia') ? 'flex' : 'none';
     }
+    const planXlsBtn = document.getElementById('btnExportPlaneacionXls');
+    if (planXlsBtn) {
+      planXlsBtn.style.display = (newType === 'planeacion') ? 'flex' : 'none';
+    }
     const proyXlsBtn = document.getElementById('btnExportProyectoXls');
     if (proyXlsBtn) {
       proyXlsBtn.style.display = (newType === 'proyecto') ? 'flex' : 'none';
@@ -170,6 +174,23 @@ class App {
 
   downloadExcel() {
     this.exportProyectoXls();
+  }
+
+  exportPlaneacionXls() {
+    const centro = document.getElementById('centroInput')?.value || this.documentBuilder.getSavedCentro();
+    const instructor = document.getElementById('instructorInput')?.value || this.documentBuilder.getSavedInstructor();
+    const { content, filename } = this.documentBuilder.generatePlaneacionExcelDoc(centro, instructor);
+
+    const blob = new Blob([content], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    this.showToast(`📊 Planeación Pedagógica descargada en formato oficial GFPI-F-134 V05 (${filename})`);
   }
 
   exportProyectoXls() {

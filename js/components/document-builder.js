@@ -5,6 +5,7 @@ import { getInstrumentoForRap, INSTRUMENTOS_EVALUACION } from '../data/instrumen
 import { getAprendices, getEvaluacion, saveEvaluacion } from '../data/aprendices-db.js?v=2.0';
 import { getProyectoFormativo, getMacroproyectoForRap, getActividadesProyectoForRap, getPlaneacionItemForRap, getPlaneacionProyecto } from '../data/proyecto-formativo-db.js?v=2.0';
 import { renderGfpi135PrintHTML, generateGfpi135WordMHTML } from './gfpi-f-135-exporter.js?v=2.0';
+import { generateGfpi134ExcelMHTML } from './gfpi-f-134-exporter.js?v=2.3';
 
 export class DocumentBuilder {
   constructor(containerId) {
@@ -146,6 +147,9 @@ export class DocumentBuilder {
             <div style="font-size: 0.73rem; color: #94a3b8; line-height: 1.35; margin-top: -0.25rem; background: rgba(255,255,255,0.03); padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08);">
               💡 <strong>Formato de descarga (GFPI-F-135 V04):</strong> Al guardar en PDF o descargar en Word (.doc), la guía se exporta automáticamente con la hoja de estilos oficial SENA. En PDF active <em>"Gráficos de fondo"</em> y desactive <em>"Encabezados y pies de página"</em>.
             </div>
+            <button class="btn-action" id="btnExportPlaneacionXls" onclick="window.app.exportPlaneacionXls()" style="justify-content: center; padding: 0.7rem; border-color: rgba(16, 185, 129, 0.55); color: #34d399; background: rgba(16, 185, 129, 0.12); ${this.currentDocType === 'planeacion' ? 'display: flex;' : 'display: none;'}">
+              📊 Descargar Planeación Excel (.xls — GFPI-F-134)
+            </button>
             <button class="btn-action" id="btnExportProyectoXls" onclick="window.app.exportProyectoXls()" style="justify-content: center; padding: 0.7rem; border-color: rgba(16, 185, 129, 0.55); color: #34d399; background: rgba(16, 185, 129, 0.12); ${this.currentDocType === 'proyecto' ? 'display: flex;' : 'display: none;'}">
               📊 Descargar Proyecto Excel (.xls — GFPI-F-212)
             </button>
@@ -1513,6 +1517,10 @@ export class DocumentBuilder {
 </Workbook>`;
   }
 
+
+  generatePlaneacionExcelDoc(centro, instructor) {
+    return generateGfpi134ExcelMHTML(centro, instructor);
+  }
 
   // 2. GENERADOR DE PLANEACIÓN PEDAGÓGICA MATRIZ TABULAR SENA
   generatePlaneacionHTML(centro, instructor) {
