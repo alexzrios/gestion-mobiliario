@@ -285,6 +285,11 @@ table.sena-print-wrapper > tbody > tr > td {
   break-before: page;
 }
 
+/* Contenedor de exportación oficial GFPI-F-135 V04: oculto en visualización web */
+.gfpi135-export-sheet {
+  display: none;
+}
+
 
 /* ====================================================================
    REGLAS EXCLUSIVAS PARA IMPRESIÓN Y EXPORTACIÓN A PDF

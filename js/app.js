@@ -1,10 +1,10 @@
-import { RAPS_TECNICOS, RAPS_TRANSVERSALES, ORIGINAL_RAPS_TECNICOS, ORIGINAL_RAPS_TRANSVERSALES, COMPETENCIAS_MATRIZ } from './data/normas-raps.js';
-import { CURRICULO_MOBILIARIO } from './data/curriculo-mobiliario.js';
-import { PipelineViewer } from './components/pipeline-viewer.js';
-import { CurriculumTable } from './components/curriculum-table.js';
-import { DocumentBuilder } from './components/document-builder.js';
-import { getAprendices, addAprendiz, deleteAprendiz, resetAprendices, importAprendicesFromText, getEvaluacion, saveEvaluacion } from './data/aprendices-db.js';
-import { ProyectoFormativoView } from './components/proyecto-formativo-view.js';
+import { RAPS_TECNICOS, RAPS_TRANSVERSALES, ORIGINAL_RAPS_TECNICOS, ORIGINAL_RAPS_TRANSVERSALES, COMPETENCIAS_MATRIZ } from './data/normas-raps.js?v=2.0';
+import { CURRICULO_MOBILIARIO } from './data/curriculo-mobiliario.js?v=2.0';
+import { PipelineViewer } from './components/pipeline-viewer.js?v=2.0';
+import { CurriculumTable } from './components/curriculum-table.js?v=2.0';
+import { DocumentBuilder } from './components/document-builder.js?v=2.1';
+import { getAprendices, addAprendiz, deleteAprendiz, resetAprendices, importAprendicesFromText, getEvaluacion, saveEvaluacion } from './data/aprendices-db.js?v=2.0';
+import { ProyectoFormativoView } from './components/proyecto-formativo-view.js?v=2.0';
 
 class App {
   constructor() {
@@ -106,6 +106,10 @@ class App {
     const excelBtn = document.getElementById('btnExportExcel');
     if (excelBtn) {
       excelBtn.style.display = (newType === 'instrumento') ? 'flex' : 'none';
+    }
+    const wordBtn = document.getElementById('btnExportWord');
+    if (wordBtn) {
+      wordBtn.style.display = (newType === 'guia') ? 'flex' : 'none';
     }
     const docSelect = document.getElementById('docTypeSelect');
     if (docSelect && docSelect.value !== newType) {
@@ -1381,6 +1385,23 @@ toggleRapActive(rapKey) {
     this.documentBuilder.updatePreview();
     this.openAprendicesModal();
     this.showToast('🔄 Lista de aprendices restablecida');
+  }
+
+  exportGuiaDoc() {
+    const centro = document.getElementById('centroInput')?.value || this.documentBuilder.getSavedCentro();
+    const instructor = document.getElementById('instructorInput')?.value || this.documentBuilder.getSavedInstructor();
+    const { content, filename } = this.documentBuilder.generateGuiaWordDoc(this.documentBuilder.currentRap, centro, instructor);
+
+    const blob = new Blob([content], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    this.showToast(`📝 Guía descargada en formato oficial GFPI-F-135 V04 (${filename})`);
   }
 
   exportInstrumentoExcel() {

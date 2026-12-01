@@ -1,9 +1,10 @@
-import { GUIA_TRANSVERSAL_MAPPING } from '../data/guia-transversales.js';
-import { RAPS_TECNICOS, RAPS_TRANSVERSALES } from '../data/normas-raps.js';
-import { CURRICULO_MOBILIARIO } from '../data/curriculo-mobiliario.js';
-import { getInstrumentoForRap, INSTRUMENTOS_EVALUACION } from '../data/instrumentos-evaluacion.js';
-import { getAprendices, getEvaluacion, saveEvaluacion } from '../data/aprendices-db.js';
-import { getProyectoFormativo, getMacroproyectoForRap, getActividadesProyectoForRap, getPlaneacionItemForRap, getPlaneacionProyecto } from '../data/proyecto-formativo-db.js';
+import { GUIA_TRANSVERSAL_MAPPING } from '../data/guia-transversales.js?v=2.0';
+import { RAPS_TECNICOS, RAPS_TRANSVERSALES } from '../data/normas-raps.js?v=2.0';
+import { CURRICULO_MOBILIARIO } from '../data/curriculo-mobiliario.js?v=2.0';
+import { getInstrumentoForRap, INSTRUMENTOS_EVALUACION } from '../data/instrumentos-evaluacion.js?v=2.0';
+import { getAprendices, getEvaluacion, saveEvaluacion } from '../data/aprendices-db.js?v=2.0';
+import { getProyectoFormativo, getMacroproyectoForRap, getActividadesProyectoForRap, getPlaneacionItemForRap, getPlaneacionProyecto } from '../data/proyecto-formativo-db.js?v=2.0';
+import { renderGfpi135PrintHTML, generateGfpi135WordMHTML } from './gfpi-f-135-exporter.js?v=2.0';
 
 export class DocumentBuilder {
   constructor(containerId) {
@@ -139,8 +140,11 @@ export class DocumentBuilder {
             <button class="btn-action primary" onclick="window.print()" style="justify-content: center; padding: 0.75rem;">
               🖨️ Imprimir / Guardar en PDF
             </button>
+            <button class="btn-action" id="btnExportWord" onclick="window.app.exportGuiaDoc()" style="justify-content: center; padding: 0.7rem; border-color: rgba(59, 130, 246, 0.55); color: #93c5fd; background: rgba(59, 130, 246, 0.12); ${this.currentDocType === 'guia' ? 'display: flex;' : 'display: none;'}">
+              📝 Descargar Guía en Word (.doc)
+            </button>
             <div style="font-size: 0.73rem; color: #94a3b8; line-height: 1.35; margin-top: -0.25rem; background: rgba(255,255,255,0.03); padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08);">
-              💡 <strong>Al imprimir:</strong> Active <em>"Gráficos de fondo"</em> y desactive <em>"Encabezados y pies de página"</em> del navegador.
+              💡 <strong>Formato de descarga (GFPI-F-135 V04):</strong> Al guardar en PDF o descargar en Word (.doc), la guía se exporta automáticamente con la hoja de estilos oficial SENA. En PDF active <em>"Gráficos de fondo"</em> y desactive <em>"Encabezados y pies de página"</em>.
             </div>
             <button class="btn-action" id="btnExportExcel" onclick="window.app.exportInstrumentoExcel()" style="justify-content: center; padding: 0.65rem; border-color: rgba(16, 185, 129, 0.5); color: #34d399; background: rgba(16, 185, 129, 0.08); ${this.currentDocType === 'instrumento' ? 'display: flex;' : 'display: none;'}">
               📊 Descargar Excel Multi-Hoja (.xls)
@@ -435,14 +439,14 @@ export class DocumentBuilder {
     }).join('');
   }
 
-    generateGuiaHTML(rapKey, centro, instructor) {
+  buildGuiaContext(rapKey, centro, instructor) {
     const rap = RAPS_TECNICOS[rapKey] || RAPS_TECNICOS['RAP-01'];
-    let curriculo = CURRICULO_MOBILIARIO;
+    const curriculo = CURRICULO_MOBILIARIO;
 
     // Datos dinámicos del Proyecto Formativo y Macroproyecto
     const pf = getProyectoFormativo();
-    const nombreProyectoRaw = (pf && pf.info_basica && pf.info_basica.nombre_proyecto) 
-      ? pf.info_basica.nombre_proyecto 
+    const nombreProyectoRaw = (pf && pf.info_basica && pf.info_basica.nombre_proyecto)
+      ? pf.info_basica.nombre_proyecto
       : 'DESARROLLO Y FABRICACIÓN DE SOLUCIONES DE MOBILIARIO FUNCIONAL, ERGONÓMICO Y SOSTENIBLE MEDIANTE PROCESOS DIGITALES CAD/CAM/CNC, SISTEMAS DE PRODUCCIÓN INDUSTRIAL Y MEJORA CONTINUA';
     const nombreProyecto = String(nombreProyectoRaw).replace(/\.+$/, '').trim();
     const macroproyecto = getMacroproyectoForRap(rapKey);
@@ -451,6 +455,63 @@ export class DocumentBuilder {
     const activeTransversales = this.getActiveTransversales(rapKey);
     const planItem = getPlaneacionItemForRap(rapKey);
     const actsProyecto = getActividadesProyectoForRap(rapKey);
+
+    const horasTecnicas = rap.horas || 144;
+    const horasTransversales = activeTransversales.reduce((acc, t) => acc + (t.horas || 48), 0);
+    const totalHorasGuia = horasTecnicas + horasTransversales;
+    const totalCreditosGuia = Math.max(1, Math.round(totalHorasGuia / 48));
+
+    // Fase del proyecto
+    const trimInfo = curriculo.trimestres.find(t => t.raps.some(r => r.rap_id === rapKey)) || curriculo.trimestres[0];
+    const faseProyectoTag = trimInfo.fase_proyecto || `FASE ${trimInfo.numero}`;
+
+    return {
+      rap,
+      curriculo,
+      nombreProyecto,
+      macroproyecto,
+      activeTransversales,
+      planItem,
+      actsProyecto,
+      horasTecnicas,
+      horasTransversales,
+      totalHorasGuia,
+      totalCreditosGuia,
+      trimInfo,
+      faseProyectoTag,
+      centro,
+      instructor
+    };
+  }
+
+  generateGuiaWordDoc(rapKey, centro, instructor) {
+    const ctx = this.buildGuiaContext(rapKey, centro, instructor);
+    const guiaTag = (ctx.planItem && ctx.planItem.guia_id) ? ctx.planItem.guia_id : rapKey;
+    const safeTag = String(guiaTag).replace(/[^A-Za-z0-9_-]/g, '_');
+    const safeRap = String(rapKey).replace(/[^A-Za-z0-9_-]/g, '_');
+    return {
+      content: generateGfpi135WordMHTML(ctx),
+      filename: `Guia_Aprendizaje_${safeTag}_${safeRap}_GFPI-F-135_V04.doc`
+    };
+  }
+
+  generateGuiaHTML(rapKey, centro, instructor) {
+    const ctx = this.buildGuiaContext(rapKey, centro, instructor);
+    const {
+      rap,
+      curriculo,
+      nombreProyecto,
+      macroproyecto,
+      activeTransversales,
+      planItem,
+      actsProyecto,
+      horasTecnicas,
+      totalHorasGuia,
+      totalCreditosGuia,
+      trimInfo,
+      faseProyectoTag
+    } = ctx;
+
     let actividadProyectoTxt = '';
 
     if (actsProyecto && actsProyecto.length > 0) {
@@ -476,19 +537,11 @@ export class DocumentBuilder {
         actividadProyectoTxt = 'Desarrollar y fabricar soluciones de mobiliario funcional, ergonómico y sostenible según especificaciones técnicas y requerimientos de producción.';
       }
     }
-    const horasTecnicas = rap.horas || 144;
-    const horasTransversales = activeTransversales.reduce((acc, t) => acc + (t.horas || 48), 0);
-    const totalHorasGuia = horasTecnicas + horasTransversales;
-    const totalCreditosGuia = Math.max(1, Math.round(totalHorasGuia / 48));
-
-    // Fase del proyecto
-    const trimInfo = curriculo.trimestres.find(t => t.raps.some(r => r.rap_id === rapKey)) || curriculo.trimestres[0];
-    const faseProyectoTag = trimInfo.fase_proyecto || `FASE ${trimInfo.numero}`;
 
     const thStyle = 'background-color: #000000 !important; color: #ffffff !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 12pt !important; font-weight: bold !important; padding: 8px 10px !important; border: 1px solid #000000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;';
 
     return `
-      <div class="sena-document sena-guia-document" style="font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.5; color: #000000; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+      <div class="sena-document sena-guia-document guia-web-preview" style="font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.5; color: #000000; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
         <table class="sena-print-wrapper" style="width: 100%; border-collapse: collapse; border: none; margin: 0; padding: 0;">
           <thead>
             <tr>
@@ -841,6 +894,7 @@ export class DocumentBuilder {
           </tbody>
         </table>
       </div>
+      ${renderGfpi135PrintHTML(ctx)}
     `;
   }
 

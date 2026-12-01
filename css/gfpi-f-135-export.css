@@ -1,0 +1,303 @@
+/* ============================================================================
+   HOJA DE ESTILOS EXCLUSIVA PARA EXPORTACIÓN / DESCARGA — GFPI-F-135 V04
+   Aplicada ÚNICAMENTE al imprimir/guardar en PDF (@media print) y exportar .doc
+   Conserva intactos los estilos de visualización web de la Guía de Aprendizaje.
+   Fuente de referencia: Formato Oficial SENA GFPI-F-135 V04
+   ============================================================================ */
+
+/* Página con nombre exclusivo para que NO afecte Instrumento, Planeación ni Proyecto */
+@page gfpi135 {
+  size: letter portrait;
+  margin-top: 1.25cm;
+  margin-right: 1.84cm;
+  margin-bottom: 1.25cm;
+  margin-left: 2.75cm;
+}
+
+@media print {
+  /* Ocultar la vista previa web de la guía al imprimir/guardar PDF */
+  .guia-web-preview {
+    display: none !important;
+  }
+
+  /* Mostrar la versión oficial GFPI-F-135 V04 exclusivamente al exportar/imprimir */
+  .gfpi135-export-sheet {
+    display: block !important;
+    page: gfpi135;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Estructura de tabla envolvente para repetir Logo SENA (thead) y GFPI-F-135 V04 (tfoot) en cada página */
+  table.gfpi135-page-wrapper {
+    display: table !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  table.gfpi135-page-wrapper > thead {
+    display: table-header-group !important;
+  }
+
+  table.gfpi135-page-wrapper > tfoot {
+    display: table-footer-group !important;
+  }
+
+  table.gfpi135-page-wrapper > thead > tr > td,
+  table.gfpi135-page-wrapper > tfoot > tr > td,
+  table.gfpi135-page-wrapper > tbody > tr > td {
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
+
+  /* Encabezado repetible: Logo SENA centrado (1.64cm x 1.56cm exacto del formato GFPI-F-135 V04) */
+  .gfpi135-running-header {
+    display: block !important;
+    text-align: center !important;
+    height: 1.89cm !important;
+    padding-top: 0 !important;
+    padding-bottom: 0.25cm !important;
+    box-sizing: border-box !important;
+  }
+
+  .gfpi135-running-header img {
+    width: 1.64cm !important;
+    height: 1.56cm !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+  }
+
+  /* Pie de página repetible: GFPI-F-135 V04 centrado */
+  .gfpi135-running-footer {
+    display: block !important;
+    text-align: center !important;
+    height: 1.25cm !important;
+    padding-top: 0.45cm !important;
+    box-sizing: border-box !important;
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 11pt !important;
+    color: #000000 !important;
+    line-height: 1.0 !important;
+  }
+
+  /* Títulos principales del encabezado documental */
+  .gfpi135-doc-header {
+    text-align: center !important;
+    margin: 0 0 10pt 0 !important;
+    padding: 0 !important;
+  }
+
+  .gfpi135-doc-title {
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 12pt !important;
+    font-weight: bold !important;
+    color: #000000 !important;
+    text-align: center !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-transform: uppercase !important;
+  }
+
+  /* Títulos de sección numerados (1. a 8.) */
+  .gfpi135-section-title {
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 12pt !important;
+    font-weight: bold !important;
+    color: #000000 !important;
+    text-align: justify !important;
+    line-height: 1.5 !important;
+    margin: 12pt 0 6pt 0 !important;
+    padding: 0 !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .gfpi135-section-title.tight {
+    line-height: 1.15 !important;
+  }
+
+  .gfpi135-section-note {
+    font-weight: normal !important;
+  }
+
+  /* Subtítulo con viñeta en Sección 3 */
+  .gfpi135-bullet-subtitle {
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 12pt !important;
+    font-weight: bold !important;
+    color: #000000 !important;
+    line-height: 1.5 !important;
+    margin: 4pt 0 6pt 1.27cm !important;
+    text-indent: -0.635cm !important;
+    text-align: justify !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  /* Subtítulos 3.1, 3.2, 3.3, 3.4 */
+  .gfpi135-subsection-title {
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 12pt !important;
+    font-weight: bold !important;
+    color: #000000 !important;
+    line-height: 1.5 !important;
+    text-align: justify !important;
+    margin: 10pt 0 2pt 0 !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  /* Lista de identificación (Sección 1) */
+  .gfpi135-id-list {
+    margin: 0 0 8pt 0 !important;
+    padding-left: 1.27cm !important;
+    list-style-type: disc !important;
+  }
+
+  .gfpi135-id-list > li {
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+    color: #000000 !important;
+    text-align: justify !important;
+    margin-bottom: 4pt !important;
+  }
+
+  .gfpi135-id-sublist {
+    margin: 2pt 0 2pt 0 !important;
+    padding-left: 0.75cm !important;
+    list-style-type: circle !important;
+  }
+
+  .gfpi135-id-sublist > li {
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 11.5pt !important;
+    line-height: 1.4 !important;
+    color: #000000 !important;
+    text-align: justify !important;
+    margin-bottom: 2pt !important;
+  }
+
+  /* Párrafos generales (Secciones 2, 5, 6) */
+  .gfpi135-body {
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+    color: #000000 !important;
+    text-align: justify !important;
+    margin: 0 0 8pt 0 !important;
+  }
+
+  /* Campos con sangría izquierda de 0.635cm (360 twips) en 3.1 - 3.4 */
+  .gfpi135-field {
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+    color: #000000 !important;
+    text-align: justify !important;
+    margin: 0 0 2pt 0.635cm !important;
+    padding: 0 !important;
+  }
+
+  .gfpi135-field-label {
+    font-weight: bold !important;
+    color: #000000 !important;
+  }
+
+  /* Tablas oficiales GFPI-F-135 V04 (Cabecera #262626 con texto blanco centrado, bordes 0.5pt negros) */
+  .gfpi135-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    margin: 8pt 0 12pt 0 !important;
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    page-break-inside: auto !important;
+  }
+
+  .gfpi135-table thead {
+    display: table-header-group !important;
+  }
+
+  .gfpi135-table tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .gfpi135-table th {
+    background-color: #262626 !important;
+    color: #ffffff !important;
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 10.5pt !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    border: 0.5pt solid #000000 !important;
+    padding: 5pt 4pt !important;
+    line-height: 1.25 !important;
+    word-wrap: break-word !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .gfpi135-table td {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-family: Calibri, 'Segoe UI', Arial, Helvetica, sans-serif !important;
+    font-size: 9pt !important;
+    line-height: 1.3 !important;
+    text-align: left !important;
+    vertical-align: top !important;
+    border: 0.5pt solid #000000 !important;
+    padding: 4.5pt 4.5pt !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    hyphens: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .gfpi135-table td ul {
+    margin: 0 !important;
+    padding-left: 12pt !important;
+  }
+
+  .gfpi135-table td li {
+    margin-bottom: 2pt !important;
+    text-align: left !important;
+  }
+
+  .gfpi135-table.control-table th {
+    font-size: 11pt !important;
+    padding: 5pt 6pt !important;
+  }
+
+  .gfpi135-table.control-table td {
+    font-size: 11pt !important;
+    padding: 5pt 6pt !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+  }
+
+  .gfpi135-table.control-table td.row-label {
+    font-weight: bold !important;
+    text-align: left !important;
+  }
+
+  .gfpi135-table.control-table tr.empty-row td {
+    height: 22pt !important;
+  }
+}

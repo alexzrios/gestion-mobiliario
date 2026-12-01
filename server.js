@@ -84,7 +84,7 @@ const server = http.createServer((req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
 
-    if (ext === '.html') {
+    if (ext === '.html' || ext === '.js' || ext === '.mjs' || ext === '.css') {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     } else {
       res.setHeader('Cache-Control', 'public, max-age=86400');
