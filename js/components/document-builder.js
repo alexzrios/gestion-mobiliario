@@ -146,6 +146,9 @@ export class DocumentBuilder {
             <div style="font-size: 0.73rem; color: #94a3b8; line-height: 1.35; margin-top: -0.25rem; background: rgba(255,255,255,0.03); padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08);">
               💡 <strong>Formato de descarga (GFPI-F-135 V04):</strong> Al guardar en PDF o descargar en Word (.doc), la guía se exporta automáticamente con la hoja de estilos oficial SENA. En PDF active <em>"Gráficos de fondo"</em> y desactive <em>"Encabezados y pies de página"</em>.
             </div>
+            <button class="btn-action" id="btnExportProyectoXls" onclick="window.app.exportProyectoXls()" style="justify-content: center; padding: 0.7rem; border-color: rgba(16, 185, 129, 0.55); color: #34d399; background: rgba(16, 185, 129, 0.12); ${this.currentDocType === 'proyecto' ? 'display: flex;' : 'display: none;'}">
+              📊 Descargar Proyecto Excel (.xls — GFPI-F-212)
+            </button>
             <button class="btn-action" id="btnExportExcel" onclick="window.app.exportInstrumentoExcel()" style="justify-content: center; padding: 0.65rem; border-color: rgba(16, 185, 129, 0.5); color: #34d399; background: rgba(16, 185, 129, 0.08); ${this.currentDocType === 'instrumento' ? 'display: flex;' : 'display: none;'}">
               📊 Descargar Excel Multi-Hoja (.xls)
             </button>

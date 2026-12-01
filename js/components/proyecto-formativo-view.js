@@ -8,8 +8,9 @@ import {
   saveProyectoFormativo,
   resetProyectoFormativo,
   PROYECTO_FORMATIVO_DEFAULT
-} from '../data/proyecto-formativo-db.js';
-import { COMPETENCIAS_MATRIZ } from '../data/normas-raps.js';
+} from '../data/proyecto-formativo-db.js?v=2.0';
+import { COMPETENCIAS_MATRIZ } from '../data/normas-raps.js?v=2.0';
+import { generateGfpi212ExcelMHTML } from './gfpi-f-212-exporter.js?v=2.2';
 
 export class ProyectoFormativoView {
   constructor(containerId) {
@@ -64,6 +65,10 @@ export class ProyectoFormativoView {
 
               <button type="button" class="btn-action primary" onclick="window.app.proyectoView.save()" style="background: linear-gradient(135deg, #10b981, #059669); font-weight: 700; padding: 0.55rem 1.1rem;">
                 💾 Guardar Cambios
+              </button>
+
+              <button type="button" class="btn-action" id="btnProyectoExportXlsTop" onclick="window.app.proyectoView.exportExcelGFPI212()" style="border-color: rgba(16, 185, 129, 0.55); color: #34d399; background: rgba(16, 185, 129, 0.12); padding: 0.55rem 1rem; font-weight: 600;">
+                📊 Descargar Excel (.xls — GFPI-F-212)
               </button>
 
               <button type="button" class="btn-action" onclick="window.app.proyectoView.printPDF()" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 0.55rem 1rem;">
@@ -980,6 +985,9 @@ export class ProyectoFormativoView {
             <button type="button" class="btn-action" onclick="window.app.proyectoView.setMode('preview')" style="padding: 0.7rem 1.25rem;">
               👁️ Previsualizar Formato Oficial
             </button>
+            <button type="button" class="btn-action" onclick="window.app.proyectoView.exportExcelGFPI212()" style="color: #34d399; border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.12); padding: 0.7rem 1.25rem; font-weight: 600;">
+              📊 Descargar Excel (.xls — GFPI-F-212)
+            </button>
             <button type="button" class="btn-action" onclick="window.app.proyectoView.printPDF()" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); padding: 0.7rem 1.25rem;">
               🖨️ Descargar en PDF
             </button>
@@ -994,7 +1002,7 @@ export class ProyectoFormativoView {
     `;
   }
 
-  save() {
+  save(silent = false) {
     const pf = getProyectoFormativo();
 
     // 1. Info básica
@@ -1162,12 +1170,35 @@ export class ProyectoFormativoView {
 
     saveProyectoFormativo(pf);
 
-    if (window.app && typeof window.app.showToast === 'function') {
+    if (!silent && window.app && typeof window.app.showToast === 'function') {
       window.app.showToast('✅ Proyecto Formativo guardado y sincronizado con las Guías de Aprendizaje.', 'success');
     }
 
-    if (this.currentMode === 'preview') {
+    if (!silent && this.currentMode === 'preview') {
       this.render();
+    }
+  }
+
+  exportExcelGFPI212() {
+    // Si hay cambios en el formulario de edición montado, sincronizarlos silenciosamente antes de exportar
+    if (document.getElementById('pfNombre')) {
+      this.save(true);
+    }
+    const pf = getProyectoFormativo();
+    const { content, filename } = generateGfpi212ExcelMHTML(pf);
+
+    const blob = new Blob([content], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    if (window.app && typeof window.app.showToast === 'function') {
+      window.app.showToast(`📊 Proyecto Formativo descargado en formato oficial GFPI-F-212 V01 (${filename})`);
     }
   }
 

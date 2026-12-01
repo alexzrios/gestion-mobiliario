@@ -2,9 +2,9 @@ import { RAPS_TECNICOS, RAPS_TRANSVERSALES, ORIGINAL_RAPS_TECNICOS, ORIGINAL_RAP
 import { CURRICULO_MOBILIARIO } from './data/curriculo-mobiliario.js?v=2.0';
 import { PipelineViewer } from './components/pipeline-viewer.js?v=2.0';
 import { CurriculumTable } from './components/curriculum-table.js?v=2.0';
-import { DocumentBuilder } from './components/document-builder.js?v=2.1';
+import { DocumentBuilder } from './components/document-builder.js?v=2.2';
 import { getAprendices, addAprendiz, deleteAprendiz, resetAprendices, importAprendicesFromText, getEvaluacion, saveEvaluacion } from './data/aprendices-db.js?v=2.0';
-import { ProyectoFormativoView } from './components/proyecto-formativo-view.js?v=2.0';
+import { ProyectoFormativoView } from './components/proyecto-formativo-view.js?v=2.2';
 
 class App {
   constructor() {
@@ -111,6 +111,10 @@ class App {
     if (wordBtn) {
       wordBtn.style.display = (newType === 'guia') ? 'flex' : 'none';
     }
+    const proyXlsBtn = document.getElementById('btnExportProyectoXls');
+    if (proyXlsBtn) {
+      proyXlsBtn.style.display = (newType === 'proyecto') ? 'flex' : 'none';
+    }
     const docSelect = document.getElementById('docTypeSelect');
     if (docSelect && docSelect.value !== newType) {
       docSelect.value = newType;
@@ -165,13 +169,13 @@ class App {
   }
 
   downloadExcel() {
-    // Descarga directa del archivo XLS oficial generado
-    const link = document.createElement('a');
-    link.href = 'Proyecto_Formativo_GFPI-F-016.xls';
-    link.download = 'Proyecto_Formativo_GFPI-F-016.xls';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    this.exportProyectoXls();
+  }
+
+  exportProyectoXls() {
+    if (this.proyectoView && typeof this.proyectoView.exportExcelGFPI212 === 'function') {
+      this.proyectoView.exportExcelGFPI212();
+    }
   }
 
   onCentroChange(val) {
